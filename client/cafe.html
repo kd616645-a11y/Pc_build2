@@ -1,0 +1,807 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linh Kiện PC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      background: #0f172a;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: 6px solid transparent;
+      background: linear-gradient(45deg, #00ffea, #ff00ff, #00ffea);
+      background-size: 400% 400%;
+      animation: ledBorder 4s linear infinite;
+      z-index: -1;
+      filter: blur(8px);
+      opacity: 0.6;
+      border-radius: 20px;
+      pointer-events: none;
+    }
+
+    @keyframes ledBorder {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header {
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+    }
+
+    .category-card.active {
+      border-color: #2563eb;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.18);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800">
+  <!-- Welcome Toast -->
+  <div id="welcome-toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 rounded-2xl bg-green-600 px-6 py-4 text-white shadow-2xl">
+    <i class="fa-solid fa-circle-check text-2xl"></i>
+    <div>
+      <p class="font-medium" id="welcome-name">Chào mừng bạn!</p>
+      <p class="text-sm opacity-90">Đăng nhập thành công</p>
+    </div>
+  </div>
+
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70">
+    <div class="w-full max-w-md rounded-3xl bg-white p-8">
+      <h2 id="modal-title" class="mb-6 text-center text-2xl font-bold">Đăng Nhập</h2>
+
+      <div id="login-form">
+        <input id="login-email" type="email" placeholder="Email" class="mb-4 w-full rounded-2xl border px-5 py-4">
+        <input id="login-password" type="password" placeholder="Mật khẩu" class="mb-6 w-full rounded-2xl border px-5 py-4">
+        <button onclick="handleLogin()" class="w-full rounded-2xl bg-blue-600 py-4 font-bold text-white">Đăng Nhập</button>
+        <p onclick="switchToRegister()" class="mt-4 cursor-pointer text-center text-blue-600">Chưa có tài khoản? Đăng ký</p>
+      </div>
+      <div id="register-form" class="hidden">
+        <input id="reg-email" type="email" placeholder="Email" class="mb-4 w-full rounded-2xl border px-5 py-4">
+        <input id="reg-password" type="password" placeholder="Mật khẩu" class="mb-6 w-full rounded-2xl border px-5 py-4">
+        <button onclick="handleRegister()" class="w-full rounded-2xl bg-green-600 py-4 font-bold text-white">Đăng Ký</button>
+        <p onclick="switchToLogin()" class="mt-4 cursor-pointer text-center text-blue-600">Đã có tài khoản? Đăng nhập</p>
+      </div>
+
+      <button onclick="closeAuthModal()" class="mt-6 w-full text-gray-500">Đóng</button>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-50 bg-blue-700 text-white shadow-lg">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-microchip text-3xl"></i>
+        <h1 class="text-2xl font-bold">Linh Kiện PC</h1>
+      </div>
+
+      <nav class="flex gap-8 text-lg">
+        <a href="#" class="hover:text-blue-200">Trang chủ</a>
+        <a href="#products" class="hover:text-blue-200">Sản phẩm</a>
+        <a href="#cart" class="hover:text-blue-200">🛒 Giỏ hàng</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <span id="balance-display" class="hidden rounded-full bg-white/20 px-4 py-2 text-sm font-medium"></span>
+
+        <div id="user-section" class="flex items-center gap-3">
+          <button onclick="showAuthModal()" id="auth-button"
+                  class="rounded-full bg-white px-6 py-2 font-medium text-blue-700 transition hover:bg-gray-100">
+            Đăng Nhập
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-gradient-to-r from-blue-900 to-blue-600 py-20 text-white">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 md:grid-cols-2">
+      <div class="space-y-6">
+        <h2 class="text-5xl font-bold leading-tight md:text-6xl">XÂY DỰNG PC GAMING MẠNH NHẤT</h2>
+        <p class="text-xl text-blue-100">Linh kiện chính hãng - Giá tốt - Bảo hành dài</p>
+      </div>
+      <div class="flex justify-center">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-Lg0HruMAThPcfhxeidaDHIyNONiYg-h8jYP3r6063w&s=10" alt="PC Case" class="max-h-[420px] rounded-3xl shadow-2xl">
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl bg-white px-6 py-12">
+    <h2 class="mb-10 text-center text-3xl font-bold">Danh mục linh kiện</h2>
+    <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+      <div data-category="cpu" onclick="filterByCategory('cpu')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-microchip mb-4 text-5xl text-blue-600"></i>
+        <h4 class="font-semibold">CPU</h4>
+      </div>
+      <div data-category="gpu" onclick="filterByCategory('gpu')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-fan mb-4 text-5xl text-red-600"></i>
+        <h4 class="font-semibold">VGA / GPU</h4>
+      </div>
+      <div data-category="ram" onclick="filterByCategory('ram')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-memory mb-4 text-5xl text-green-600"></i>
+        <h4 class="font-semibold">RAM</h4>
+      </div>
+      <div data-category="aio" onclick="filterByCategory('aio')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-water mb-4 text-5xl text-cyan-600"></i>
+        <h4 class="font-semibold">Tản AIO</h4>
+      </div>
+      <div data-category="air" onclick="filterByCategory('air')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-fan mb-4 text-5xl text-orange-600"></i>
+        <h4 class="font-semibold">Tản Khí</h4>
+      </div>
+      <div data-category="ssd" onclick="filterByCategory('ssd')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-hard-drive mb-4 text-5xl text-purple-600"></i>
+        <h4 class="font-semibold">SSD</h4>
+      </div>
+      <div data-category="psu" onclick="filterByCategory('psu')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-plug mb-4 text-5xl text-amber-600"></i>
+        <h4 class="font-semibold">PSU</h4>
+      </div>
+      <div data-category="case" onclick="filterByCategory('case')" class="category-card cursor-pointer rounded-3xl border-2 border-transparent bg-white p-6 text-center shadow transition-all hover:border-blue-500 hover:shadow-xl">
+        <i class="fa-solid fa-box mb-4 text-5xl text-gray-600"></i>
+        <h4 class="font-semibold">Case</h4>
+      </div>
+    </div>
+  </section>
+
+  <section id="topup" class="mx-auto max-w-7xl bg-white px-6 py-12 shadow">
+    <h2 class="mb-6 text-3xl font-bold">💰 Nạp tiền</h2>
+    <div class="max-w-md">
+      <p class="mb-2">Số dư hiện tại: <span id="balance-display-2" class="font-bold text-green-600">0 VNĐ</span></p>
+      <input type="number" id="topup-amount" class="w-full rounded-xl border p-4 text-lg" placeholder="Nhập số tiền cần nạp">
+      <button onclick="handleTopUp()" class="mt-4 w-full rounded-xl bg-green-600 py-4 text-lg font-bold text-white">NẠP TIỀN NGAY</button>
+    </div>
+  </section>
+
+  <section id="products" class="mx-auto max-w-7xl px-6 py-12">
+    <h2 class="mb-8 text-center text-4xl font-bold">Sản phẩm</h2>
+    <div id="product-list" class="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-4"></div>
+  </section>
+
+  <section id="cart" class="mx-auto max-w-7xl px-6 py-12">
+    <h2 class="mb-6 text-3xl font-bold">🛒 Giỏ hàng của bạn</h2>
+    <div id="cart-items" class="space-y-4"></div>
+    <div class="mt-8 text-right">
+      <h3 class="text-2xl">Tổng cộng: <span id="cart-total" class="font-bold text-blue-600">0 VNĐ</span></h3>
+      <button onclick="checkout()" class="mt-4 rounded-xl bg-blue-600 px-10 py-4 font-bold text-white">Xác nhận đặt hàng</button>
+    </div>
+  </section>
+
+  <section id="admin-panel" class="mx-auto hidden max-w-7xl px-6 py-12 bg-gray-900 text-white">
+    <div class="mb-8 flex items-center justify-between">
+      <h2 class="text-3xl font-bold">🔧 Admin - Quản Lý Sản Phẩm</h2>
+      <button onclick="toggleAdminPanel()" class="rounded-xl bg-red-600 px-5 py-2">Đóng</button>
+    </div>
+
+    <section id="admin-add-product" class="mx-auto hidden max-w-7xl px-6 py-20 opacity-0 translate-y-10 transition-all duration-700">
+      <div class="rounded-3xl border border-gray-100 bg-white p-10 shadow-xl">
+        <div class="mb-10 text-center">
+          <h2 class="text-3xl font-bold text-gray-800">🔧 Quản Lý Admin</h2>
+          <p class="mt-2 text-gray-500">Thêm sản phẩm mới vào kho</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <input id="admin-prod-id" type="text" placeholder="Mã sản phẩm (VD: CPU001)" class="rounded-2xl border p-4">
+          <input id="admin-prod-name" type="text" placeholder="Tên sản phẩm" class="rounded-2xl border p-4">
+          <input id="admin-prod-price" type="number" placeholder="Giá bán (VNĐ)" class="rounded-2xl border p-4">
+          <select id="admin-prod-category" class="rounded-2xl border p-4">
+            <option value="cpu">CPU</option>
+            <option value="gpu">VGA/GPU</option>
+            <option value="ram">RAM</option>
+            <option value="ssd">SSD</option>
+            <option value="psu">PSU</option>
+            <option value="case">Case</option>
+          </select>
+          <input id="admin-prod-image" type="text" placeholder="Link ảnh sản phẩm" class="rounded-2xl border p-4 md:col-span-2">
+        </div>
+
+        <button onclick="addProductAdmin()"
+                class="mt-8 w-full rounded-3xl bg-gradient-to-r from-green-500 to-emerald-600 py-5 text-lg font-bold text-white transition hover:from-green-600 hover:to-emerald-700">
+          ➕ Thêm Sản Phẩm Vào Kho
+        </button>
+      </div>
+    </section>
+
+    <h3 class="mb-4 text-xl font-semibold">📋 Danh sách sản phẩm</h3>
+    <div id="admin-product-list" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+  </section>
+
+  <footer class="bg-gray-900 py-12 text-gray-400">
+    <div class="mx-auto max-w-7xl px-6 text-center">
+      <p class="text-lg">Linh Kiện PC - Cửa hàng linh kiện máy tính uy tín</p>
+      <p>Địa chỉ: 123 Đường ABC, Quận 1, TP.HCM</p>
+      <p>Hotline: 0123 456 789 | Email: contact@linhkienpc.com</p>
+      <p class="mt-4">© 2026 Linh Kiện PC. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+  <script>
+    let balance = 0;
+    let cart = [];
+    let adminProducts = [];
+    let currentCategory = 'all';
+    let currentUser = null;
+    const ADMIN_EMAILS = ['kd616645@gmail.com'];
+
+    let products = [
+      { id: 'cpu1', name: 'Intel Core i5-14600K', price: 8490000, category: 'cpu', image: 'https://product.hstatic.net/200000722513/product/n22490-001-rpl-i5k-univ_png_dd9c15cdc33d45e5963d0a5f73f47f1d.png' },
+      { id: 'cpu2', name: 'Intel Core i7-14700K', price: 12490000, category: 'cpu', image: 'https://cdn2.cellphones.com.vn/x/media/catalog/product/c/p/cpu-intel-core-i7-14700k_1_.png' },
+      { id: 'cpu3', name: 'AMD Ryzen 7 7800X3D', price: 12990000, category: 'cpu', image: 'https://product.hstatic.net/200000722513/product/ryzen-7-7800x3d-600x600_30d6f05d43524a6c950830a366e4f4eb_2fb2daf9ef7d4faf92f0b1ed1612b1a0.png' },
+      { id: 'cpu4', name: 'AMD Ryzen 9 7950X3D', price: 18990000, category: 'cpu', image: 'https://product.hstatic.net/200000921511/product/bpstore-amd-ryzen-9-7950x3d__1__074d124a8526448d9e16042eef6ddc85_grande.jpg' },
+
+      { id: 'gpu1', name: 'RTX 4070 Ti Super', price: 22500000, category: 'gpu', image: 'https://bizweb.dktcdn.net/thumb/1024x1024/100/410/941/products/annotation-2024-10-26-163329.jpg?v=1729935273207' },
+      { id: 'gpu2', name: 'RTX 4080 Super', price: 32900000, category: 'gpu', image: 'https://www.tncstore.vn/media/lib/20-01-2024/tnc-store-card-man-hinh-asus-tuf-gaming-rtx-4080-super-16g6.jpg' },
+      { id: 'gpu3', name: 'RTX 4090', price: 48990000, category: 'gpu', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBcjlQBbS0Lx988z-3q8WCQUsNzwQgMa5DGlAGLSkEHA&s' },
+
+      { id: 'ram1', name: 'Kingston Fury Beast 32GB (2x16) DDR5', price: 3290000, category: 'ram', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-sp8DNSEWDf8ls6VNrPoIhYhKghFJuskj0ounS7cMsA&s=10' },
+      { id: 'ram2', name: 'Corsair Vengeance 32GB (2x16) DDR5 6000MHz', price: 3590000, category: 'ram', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5dAphNjqnwy5gFqly_JTuNMWry1S2HjD0XbJLSZ5oug&s' },
+      { id: 'ram3', name: 'G.Skill Trident Z5 RGB 64GB', price: 6890000, category: 'ram', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ777yg_J-7ruU7KSEaixKCfq1OMZNC3hwOhpfYgOmROw&s=10' },
+
+      { id: 'air1', name: 'Thermalright Peerless Assassin', price: 890000, category: 'air', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWXRVcSy_JmioNLqIT_o4KP2kvAGbcoQfLLKkNyrmXvw&s=10' },
+      { id: 'air2', name: 'Noctua NH-D15', price: 1890000, category: 'air', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKjHZNzsw2tnL8qVUU2uggU2SCD51SWM4o77bK7ao7lA&s' },
+
+      { id: 'aio1', name: 'NZXT Kraken Elite 360', price: 4290000, category: 'aio', image: 'data:image/jpeg;base64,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' },
+
+      { id: 'ssd1', name: 'Samsung 990 PRO 1TB', price: 2890000, category: 'ssd', image: 'data:image/jpeg;base64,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' },
+      { id: 'ssd2', name: 'Samsung 990 PRO 2TB', price: 4890000, category: 'ssd', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsPpYiGkQlCFs3g37CKVGVv8RbcljqVk45DvRFPL_mAA&s' },
+      { id: 'ssd3', name: 'WD Black SN850X 2TB', price: 4590000, category: 'ssd', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQBFxACi-gmr_Q3aRgLQ4XHBWBVTXhLOF9GB7UdkBF7g&s=10' },
+
+      { id: 'psu1', name: 'Corsair RM850x', price: 2890000, category: 'psu', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQWqZWUgGSnpXUj8XoA_uSNBHOUpleFqN6NwcU386q-g&s=10' },
+
+      { id: 'case1', name: 'Lian Li Lancool 216', price: 1890000, category: 'case', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwSFRUH8gWL5n3ewEurSQteSWiNb-qbncePZS0Eu6WUg&s=10' },
+      { id: 'case2', name: 'NZXT H9 Flow', price: 3290000, category: 'case', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwGXDwQ5PXUFc_bdkxMvVTyj9JXMQkGgddpRnnWLwpiA&s=10' }
+    ];
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    }
+
+    function getProductDetail(product) {
+      const category = product.category || 'general';
+      const defaults = {
+        cpu: {
+          description: `${product.name} là lựa chọn mạnh mẽ cho game, dựng video và đa nhiệm, mang lại hiệu năng ổn định cho build cao cấp.`,
+          support: 'Mainboard hỗ trợ: Intel / AMD',
+          power: 'Nguồn đề nghị: 650W+'
+        },
+        gpu: {
+          description: `${product.name} cung cấp đồ họa cực đỉnh, chơi game 2K/4K mượt mà và xử lý render, AI hiệu quả hơn.`,
+          support: 'Mainboard hỗ trợ: ATX / Micro-ATX',
+          power: 'Nguồn đề nghị: 750W+'
+        },
+        ram: {
+          description: `${product.name} giúp tăng băng thông hệ thống, giảm giật lag khi chạy nhiều tác vụ và game nặng cùng lúc.`,
+          support: 'Mainboard hỗ trợ: DDR5 / DDR4',
+          power: 'Nguồn đề nghị: 500W+'
+        },
+        ssd: {
+          description: `${product.name} mang lại tốc độ đọc/ghi nhanh, giảm thời gian khởi động hệ điều hành và tải game.`,
+          support: 'Mainboard hỗ trợ: M.2 / SATA',
+          power: 'Nguồn đề nghị: 450W+'
+        },
+        psu: {
+          description: `${product.name} cung cấp nguồn ổn định, bảo vệ linh kiện và phù hợp cho các build gaming lâu dài.`,
+          support: 'Mainboard hỗ trợ: ATX / EPS',
+          power: 'Nguồn đề nghị: 850W+'
+        },
+        case: {
+          description: `${product.name} có không gian rộng, thoáng khí và dễ lắp đặt các linh kiện hiện đại.`,
+          support: 'Mainboard hỗ trợ: ATX / Micro-ATX / ITX',
+          power: 'Nguồn đề nghị: 750W+'
+        }
+      };
+
+      return defaults[category] || {
+        description: `${product.name} là sản phẩm chất lượng cao, phù hợp cho các build gaming và làm việc hiện đại.`,
+        support: 'Mainboard: chuẩn phổ biến',
+        power: 'Nguồn đề nghị: 650W+'
+      };
+    }
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyD_hmfZqB4TJBcrIqfgvMSJyIIrkxSE8Eg',
+      authDomain: 'test2-9f83d.firebaseapp.com',
+      projectId: 'test2-9f83d',
+      storageBucket: 'test2-9f83d.firebasestorage.app',
+      messagingSenderId: '64061583386',
+      appId: '1:64061583386:web:7b44f5ad80eed8bc4b61a3',
+      measurementId: 'G-FHTTLR8ZSP'
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    function showAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchToLogin();
+    }
+
+    function openAuthModal() {
+      showAuthModal();
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showWelcomeToast(displayName) {
+      const toast = document.getElementById('welcome-toast');
+      const nameEl = document.getElementById('welcome-name');
+      if (!toast || !nameEl) return;
+
+      nameEl.textContent = displayName ? `Chào ${displayName}!` : 'Chào mừng bạn quay lại!';
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(showWelcomeToast.timeoutId);
+      showWelcomeToast.timeoutId = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 4000);
+    }
+
+    function switchToRegister() {
+      document.getElementById('login-form')?.classList.add('hidden');
+      document.getElementById('register-form')?.classList.remove('hidden');
+      document.getElementById('modal-title').textContent = 'Đăng Ký';
+    }
+
+    function switchToLogin() {
+      document.getElementById('register-form')?.classList.add('hidden');
+      document.getElementById('login-form')?.classList.remove('hidden');
+      document.getElementById('modal-title').textContent = 'Đăng Nhập';
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('login-email')?.value.trim();
+      const password = document.getElementById('login-password')?.value;
+
+      if (!email || !password) {
+        alert('Vui lòng nhập email và mật khẩu.');
+        return;
+      }
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        alert('Đăng nhập thành công!');
+        closeAuthModal();
+        location.reload();
+      } catch (error) {
+        alert('Lỗi: ' + error.message);
+      }
+    }
+
+    async function handleRegister() {
+      const email = document.getElementById('reg-email')?.value.trim();
+      const password = document.getElementById('reg-password')?.value;
+
+      if (!email || !password) {
+        alert('Vui lòng nhập email và mật khẩu.');
+        return;
+      }
+
+      try {
+        await auth.createUserWithEmailAndPassword(email, password);
+        alert('Đăng ký thành công!');
+        closeAuthModal();
+      } catch (error) {
+        alert('Lỗi: ' + error.message);
+      }
+    }
+
+    function displayProducts(filteredProducts) {
+      const container = document.getElementById('product-list');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      filteredProducts.forEach((product) => {
+        const detail = getProductDetail(product);
+        const div = document.createElement('div');
+        div.className = 'product-card cursor-pointer overflow-hidden rounded-2xl bg-white shadow transition hover:shadow-2xl';
+        div.innerHTML = `
+          <img src="${product.image}" class="h-48 w-full object-cover" alt="${product.name}">
+          <div class="p-4">
+            <h4 class="text-lg font-bold">${product.name}</h4>
+            <p class="mt-1 font-semibold text-green-600">${formatCurrency(product.price)}</p>
+            <p class="mt-3 text-sm text-slate-600">${detail.description}</p>
+            <p class="mt-2 text-sm font-medium text-blue-600">Nhấn để xem chi tiết</p>
+            <div class="product-detail mt-3 hidden rounded-xl border border-slate-100 bg-slate-50 p-3 text-sm text-slate-600">
+              <p><strong>Hỗ trợ main:</strong> ${detail.support}</p>
+              <p class="mt-1"><strong>Nguồn đề nghị:</strong> ${detail.power}</p>
+            </div>
+            <button type="button"
+                    class="add-to-cart-btn mt-4 w-full rounded-xl bg-blue-600 py-3 font-medium text-white transition hover:bg-blue-700"
+                    data-product-id="${product.id}" data-product-name="${product.name}" data-product-price="${product.price}">
+              Thêm vào giỏ
+            </button>
+          </div>
+        `;
+
+        div.addEventListener('click', (event) => {
+          if (event.target.closest('.add-to-cart-btn')) return;
+          const detailBox = div.querySelector('.product-detail');
+          if (detailBox) {
+            detailBox.classList.toggle('hidden');
+          }
+        });
+
+        const addButton = div.querySelector('.add-to-cart-btn');
+        addButton.addEventListener('click', (event) => {
+          event.stopPropagation();
+          addToCart({
+            id: product.id,
+            name: product.name,
+            price: product.price
+          });
+        });
+
+        container.appendChild(div);
+      });
+    }
+
+    function renderProducts() {
+      const filteredProducts = currentCategory === 'all'
+        ? products
+        : products.filter((product) => product.category === currentCategory);
+      displayProducts(filteredProducts);
+    }
+
+    function filterByCategory(category) {
+      currentCategory = category;
+      document.querySelectorAll('.category-card').forEach((card) => {
+        card.classList.toggle('active', card.dataset.category === category);
+      });
+      renderProducts();
+      document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateBalance() {
+      const text = `${formatCurrency(balance)}`;
+      document.getElementById('balance-display').textContent = text;
+      document.getElementById('balance-display-2').textContent = text;
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById('cart-items');
+      const cartTotal = document.getElementById('cart-total');
+      if (!cartItems || !cartTotal) return;
+
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 p-6 text-slate-500">Giỏ hàng đang trống.</div>';
+        cartTotal.textContent = '0 VNĐ';
+        return;
+      }
+
+      cartItems.innerHTML = cart.map((item, index) => `
+        <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div>
+            <h4 class="font-semibold">${item.name}</h4>
+            <p class="text-sm text-slate-500">${formatCurrency(item.price)}</p>
+          </div>
+          <button onclick="removeFromCart(${index})" class="rounded-full bg-red-100 px-3 py-2 text-sm font-semibold text-red-600">Xóa</button>
+        </div>
+      `).join('');
+
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      cartTotal.textContent = formatCurrency(total);
+    }
+
+    function addToCart(itemOrName, price) {
+      const item = typeof itemOrName === 'object' && itemOrName !== null
+        ? itemOrName
+        : { name: itemOrName, price };
+
+      cart.push(item);
+      updateCart();
+      alert(`${item.name} đã được thêm vào giỏ hàng.`);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function handleTopUp() {
+      const input = document.getElementById('topup-amount');
+      const amount = Number(input?.value || 0);
+      if (amount > 0) {
+        balance += amount;
+        updateBalance();
+        input.value = '';
+        alert(`Đã nạp ${formatCurrency(amount)}.`);
+      } else {
+        alert('Vui lòng nhập số tiền hợp lệ.');
+      }
+    }
+
+    function checkout() {
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      if (!cart.length) {
+        alert('Giỏ hàng đang trống.');
+        return;
+      }
+      if (balance < total) {
+        alert('Số dư không đủ để xác nhận đơn hàng.');
+        return;
+      }
+      balance -= total;
+      cart = [];
+      updateBalance();
+      updateCart();
+      alert('Đặt hàng thành công!');
+    }
+
+    function logout() {
+      if (!confirm('Bạn có chắc muốn đăng xuất?')) return;
+
+      auth.signOut()
+        .then(() => {
+          balance = 0;
+          cart = [];
+          updateBalance();
+          updateCart();
+          alert('Đã đăng xuất thành công!');
+          location.reload();
+        })
+        .catch((error) => {
+          alert('Lỗi khi đăng xuất: ' + error.message);
+        });
+    }
+
+    function toggleAdminPanel() {
+      const panel = document.getElementById('admin-panel');
+      if (panel) {
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    function isAdminUser(user) {
+      if (!user || !user.email) return false;
+      return ADMIN_EMAILS.includes(user.email.toLowerCase());
+    }
+
+    function checkAndShowAdminPanel() {
+      const user = firebase.auth().currentUser;
+      const panel = document.getElementById('admin-panel');
+      const adminSection = document.getElementById('admin-add-product');
+
+      if (!panel || !adminSection) {
+        console.log('Không tìm thấy phần admin panel');
+        return;
+      }
+
+      if (isAdminUser(user)) {
+        panel.classList.remove('hidden');
+        adminSection.classList.remove('hidden');
+        loadAdminProducts();
+        console.log('✅ ĐÃ HIỂN THỊ ADMIN PANEL cho tài khoản admin');
+      } else {
+        panel.classList.add('hidden');
+        adminSection.classList.add('hidden');
+        console.log('❌ Không hiển thị - Không phải admin');
+      }
+    }
+
+    function setupAdminAnimation() {
+      const adminSection = document.getElementById('admin-add-product');
+      if (!adminSection) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            adminSection.classList.add('opacity-100', 'translate-y-0');
+          }
+        });
+      }, {
+        threshold: 0.3
+      });
+
+      observer.observe(adminSection);
+    }
+
+    async function addProductByAdmin() {
+      const id = document.getElementById('admin-prod-id')?.value.trim();
+      const name = document.getElementById('admin-prod-name')?.value.trim();
+      const price = Number(document.getElementById('admin-prod-price')?.value || 0);
+      const category = document.getElementById('admin-prod-category')?.value.trim();
+      const image = document.getElementById('admin-prod-image')?.value.trim() || 'https://picsum.photos/400/280';
+
+      if (!id || !name || !price) {
+        alert('Vui lòng nhập đầy đủ thông tin sản phẩm.');
+        return;
+      }
+
+      try {
+        if (!db || typeof db.collection !== 'function') {
+          throw new Error('Firestore chưa sẵn sàng.');
+        }
+
+        const product = { id, name, price, category, image };
+        await db.collection('products').doc(id).set(product);
+        alert('✅ Thêm sản phẩm thành công!');
+        await loadAdminProducts();
+        await loadProductsFromFirestore();
+
+        document.getElementById('admin-prod-id').value = '';
+        document.getElementById('admin-prod-name').value = '';
+        document.getElementById('admin-prod-price').value = '';
+        document.getElementById('admin-prod-category').value = '';
+        document.getElementById('admin-prod-image').value = '';
+      } catch (error) {
+        alert('Lỗi: ' + error.message);
+      }
+    }
+
+    async function addProductAdmin() {
+      const user = auth.currentUser;
+      if (!user) {
+        alert('Bạn phải là Admin!');
+        return;
+      }
+
+      const product = {
+        id: document.getElementById('admin-prod-id').value.trim(),
+        name: document.getElementById('admin-prod-name').value.trim(),
+        price: parseInt(document.getElementById('admin-prod-price').value, 10),
+        category: document.getElementById('admin-prod-category').value,
+        image: document.getElementById('admin-prod-image').value.trim() || 'https://picsum.photos/400/280',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      if (!product.id || !product.name || !product.price) {
+        alert('Vui lòng nhập đầy đủ thông tin!');
+        return;
+      }
+
+      try {
+        if (!db || typeof db.collection !== 'function') {
+          throw new Error('Firestore chưa sẵn sàng.');
+        }
+
+        await db.collection('products').doc(product.id).set(product);
+        alert('✅ Thêm sản phẩm thành công!');
+
+        document.getElementById('admin-prod-id').value = '';
+        document.getElementById('admin-prod-name').value = '';
+        document.getElementById('admin-prod-price').value = '';
+        document.getElementById('admin-prod-category').value = 'cpu';
+        document.getElementById('admin-prod-image').value = '';
+
+        await loadAdminProducts();
+        await loadProductsFromFirestore();
+      } catch (error) {
+        alert('Lỗi: ' + error.message);
+      }
+    }
+
+    function renderAdminProducts(productsList = []) {
+      const list = document.getElementById('admin-product-list');
+      if (!list) return;
+      list.innerHTML = productsList.length
+        ? productsList.map((product) => `
+            <div class="mb-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="font-semibold text-slate-800">${product.name}</p>
+                  <p class="text-sm text-slate-500">${formatCurrency(product.price)} • ${product.category || 'khác'}</p>
+                </div>
+                <span class="rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-600">${product.id}</span>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-slate-500">Chưa có sản phẩm nào.</p>';
+    }
+
+    async function loadAdminProducts() {
+      const list = document.getElementById('admin-product-list');
+      if (!list) return;
+      list.innerHTML = '<p class="text-slate-400">Đang tải...</p>';
+
+      try {
+        if (!db || typeof db.collection !== 'function') {
+          throw new Error('Firestore chưa sẵn sàng.');
+        }
+
+        const snapshot = await db.collection('products').orderBy('name').get();
+        const fetchedProducts = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        renderAdminProducts(fetchedProducts);
+      } catch (error) {
+        list.innerHTML = '<p class="text-red-400">Không thể tải danh sách sản phẩm.</p>';
+        console.error(error);
+      }
+    }
+
+    async function loadProductsFromFirestore() {
+      try {
+        if (!db || typeof db.collection !== 'function') {
+          return;
+        }
+
+        const snapshot = await db.collection('products').orderBy('name').get();
+        products = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        renderProducts();
+      } catch (error) {
+        console.error('loadProductsFromFirestore error:', error);
+      }
+    }
+
+    window.addToCart = addToCart;
+    window.removeFromCart = removeFromCart;
+    window.handleTopUp = handleTopUp;
+    window.checkout = checkout;
+    window.logout = logout;
+    window.toggleAdminPanel = toggleAdminPanel;
+    window.addProductByAdmin = addProductByAdmin;
+    window.addProductAdmin = addProductAdmin;
+    window.loadAdminProducts = loadAdminProducts;
+    window.handleLogin = handleLogin;
+    window.handleRegister = handleRegister;
+    window.switchToRegister = switchToRegister;
+    window.switchToLogin = switchToLogin;
+    window.closeAuthModal = closeAuthModal;
+    window.openAuthModal = openAuthModal;
+    window.showAuthModal = showAuthModal;
+
+    firebase.auth().onAuthStateChanged((user) => {
+      if (user) {
+        checkAndShowAdminPanel();
+      }
+    });
+
+    auth.onAuthStateChanged((user) => {
+      currentUser = user;
+      const authButton = document.getElementById('auth-button');
+      const balanceDisplay = document.getElementById('balance-display');
+
+      if (!authButton || !balanceDisplay) return;
+
+      if (user) {
+        authButton.innerHTML = `
+          ${user.email.split('@')[0]}
+          <span onclick="logout()" class="ml-2 cursor-pointer text-sm text-red-300 hover:text-red-100">(Đăng xuất)</span>
+        `;
+        authButton.onclick = null;
+
+        balanceDisplay.classList.remove('hidden');
+        updateBalance();
+        showWelcomeToast(user.displayName || user.email.split('@')[0]);
+        checkAndShowAdminPanel();
+      } else {
+        authButton.textContent = 'Đăng Nhập';
+        authButton.onclick = showAuthModal;
+        balanceDisplay.classList.add('hidden');
+        checkAndShowAdminPanel();
+      }
+    });
+
+    updateBalance();
+    updateCart();
+    loadAdminProducts();
+    loadProductsFromFirestore();
+    checkAndShowAdminPanel();
+    setupAdminAnimation();
+    renderProducts();
+  </script>
+
+</body>
+</html>
